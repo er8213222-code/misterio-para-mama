@@ -4,6 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#090b24">
+<meta name="description" content="Una sorpresa especial de Año Nuevo para mamá.">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
 <title>El misterio de tu hijo</title>
 <style>
 :root{--ink:#090b24;--pink:#ff4f91;--gold:#ffd76a;--cyan:#74eaff}
@@ -46,7 +50,6 @@ small{font-size:11px;color:#b9eaff}
 <h1 class="pixel">¡YA CASI ES<br>AÑO NUEVO!</h1>
 <p>Prepárate, mamá… algo especial está por comenzar.</p>
 <div id="timer">
-<div class="unit"><span class="num" id="days">00</span><small>DÍAS</small></div>
 <div class="unit"><span class="num" id="hours">00</span><small>HORAS</small></div>
 <div class="unit"><span class="num" id="minutes">00</span><small>MINUTOS</small></div>
 <div class="unit"><span class="num" id="seconds">00</span><small>SEGUNDOS</small></div>
@@ -67,7 +70,7 @@ for(let i=0;i<85;i++){const s=document.createElement('i');s.className='star';s.s
 let audioCtx=null,beepTimer=null,tickTimer=null;
 function pip(){if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='square';o.frequency.value=880;g.gain.setValueAtTime(.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.055,audioCtx.currentTime+.012);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.11);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.12)}
 const target=new Date('2027-01-01T00:00:00');
-function update(){const left=Math.max(0,target-Date.now());const vals={days:Math.floor(left/86400000),hours:Math.floor(left/3600000)%24,minutes:Math.floor(left/60000)%60,seconds:Math.floor(left/1000)%60};for(const k in vals)document.getElementById(k).textContent=String(vals[k]).padStart(2,'0');if(left<=0)finish()}
+function update(){const left=Math.max(0,target-Date.now());const vals={hours:Math.floor(left/3600000)%24,minutes:Math.floor(left/60000)%60,seconds:Math.floor(left/1000)%60};for(const k in vals)document.getElementById(k).textContent=String(vals[k]).padStart(2,'0');if(left<=0)finish()}
 let done=false;
 function finish(){if(done)return;done=true;clearInterval(tickTimer);clearInterval(beepTimer);document.getElementById('countdown').classList.add('hidden');document.getElementById('surprise').classList.remove('hidden');startFireworks()}
 document.getElementById('open').addEventListener('click',async()=>{document.getElementById('cover').classList.add('hidden');document.getElementById('countdown').classList.remove('hidden');try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();pip();beepTimer=setInterval(pip,1000)}catch(e){}update();tickTimer=setInterval(update,250)});
@@ -75,6 +78,7 @@ const canvas=document.getElementById('fireworks'),ctx=canvas.getContext('2d');le
 function resize(){canvas.width=innerWidth;canvas.height=innerHeight}addEventListener('resize',resize);resize();
 function burst(){const x=Math.random()*canvas.width,y=Math.random()*canvas.height*.65;for(let i=0;i<45;i++){const a=Math.PI*2*i/45,v=1+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:55,color:['#ffd76a','#ff4f91','#74eaff','#fff'][i%4]})}}
 function startFireworks(){burst();setInterval(burst,650);(function frame(){ctx.clearRect(0,0,canvas.width,canvas.height);particles=particles.filter(p=>p.life-->0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.025;ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x),Math.round(p.y),4,4)}requestAnimationFrame(frame)})()}
+if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));}
 </script>
 </body>
 </html>
