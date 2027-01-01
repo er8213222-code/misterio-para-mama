@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#090b24">
+<title>El misterio de tu hijo</title>
+<style>
+:root{--ink:#090b24;--pink:#ff4f91;--gold:#ffd76a;--cyan:#74eaff}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 20%,#25235b 0,#111333 42%,var(--ink) 100%);color:#fff;font-family:"Courier New",monospace;display:grid;place-items:center;overflow:hidden;text-align:center}
+#stars{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.star{position:absolute;width:5px;height:5px;background:#fff6b5;box-shadow:0 0 9px #ffe68a;animation:twinkle 1.5s steps(2,end) infinite}
+.star:nth-child(3n){background:#8eeaff;box-shadow:0 0 9px #8eeaff;animation-delay:.5s}
+.star:nth-child(4n){background:#ff8db8;box-shadow:0 0 9px #ff8db8;animation-delay:.9s}
+@keyframes twinkle{50%{opacity:.2;transform:scale(.5)}}
+.panel{position:relative;z-index:1;width:min(92vw,620px);padding:30px 20px;border:4px solid #fff;border-radius:0;background:#101331eF;box-shadow:8px 8px 0 #ff4f91,16px 16px 0 #4b4b91}
+.pixel{ text-shadow:3px 3px 0 #7b2760,5px 5px 0 #000;letter-spacing:1px}
+h1{font-size:clamp(25px,6vw,43px);line-height:1.25;margin:12px 0 18px;color:var(--gold)}
+p{font-size:clamp(14px,3.5vw,17px);line-height:1.7}
+button{font: bold 16px "Courier New",monospace;color:#101331;background:var(--gold);border:0;padding:16px 20px;box-shadow:5px 5px 0 #ff4f91;cursor:pointer;margin-top:18px}
+button:active{transform:translate(3px,3px);box-shadow:2px 2px 0 #ff4f91}
+#timer{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:28px 0}
+.unit{min-width:75px;padding:13px 9px;border:3px solid var(--cyan);background:#080b22;box-shadow:4px 4px 0 #34417b}
+.num{display:block;color:var(--gold);font-size:clamp(27px,7vw,42px);font-weight:bold}
+small{font-size:11px;color:#b9eaff}
+.hidden{display:none!important}
+#surprise h1{color:#ffdc75}
+.heart{font-size:28px;animation:beat .8s steps(2,end) infinite}
+@keyframes beat{50%{transform:scale(1.2)}}
+#fireworks{position:fixed;inset:0;pointer-events:none;z-index:0}
+.note{color:#aab4e8;font-size:11px;margin-top:22px}
+</style>
+</head>
+<body>
+<div id="stars"></div><canvas id="fireworks"></canvas>
+<main class="panel" id="cover">
+<div class="heart">✦ ✧ ✦</div>
+<h1 class="pixel">EL MISTERIO<br>DE TU HIJO</h1>
+<p>Hay una pequeña sorpresa esperando por ti.<br>Pero primero… tendrás que descubrir el misterio.</p>
+<button id="open">ABRIR EL MISTERIO ▶</button>
+<p class="note">★ Un mensaje especial para mamá ★</p>
+</main>
+<main class="panel hidden" id="countdown">
+<div class="heart">✦ ✧ ✦</div>
+<h1 class="pixel">¡YA CASI ES<br>AÑO NUEVO!</h1>
+<p>Prepárate, mamá… algo especial está por comenzar.</p>
+<div id="timer">
+<div class="unit"><span class="num" id="days">00</span><small>DÍAS</small></div>
+<div class="unit"><span class="num" id="hours">00</span><small>HORAS</small></div>
+<div class="unit"><span class="num" id="minutes">00</span><small>MINUTOS</small></div>
+<div class="unit"><span class="num" id="seconds">00</span><small>SEGUNDOS</small></div>
+</div>
+<p class="note">♥ Cada segundo nos acerca a una sorpresa ♥</p>
+</main>
+<main class="panel hidden" id="surprise">
+<div class="heart">♥ ✦ ♥</div>
+<h1 class="pixel">¡FELIZ AÑO<br>NUEVO, MAMÁ!</h1>
+<p>Mamá, antes de continuar, quiero pedirte algo…</p>
+<p><strong>Ve a revisar muy bien tu moto.</strong><br>Mira con mucha atención el toldo, porque ahí hay algo esperándote.</p>
+<p>Gracias por todo lo que haces y por tanto amor.<br>Te amo muchísimo. ❤️</p>
+<div class="heart">🎆 ♥ 🎆</div>
+</main>
+<script>
+const stars=document.getElementById('stars');
+for(let i=0;i<85;i++){const s=document.createElement('i');s.className='star';s.style.left=Math.random()*100+'%';s.style.top=Math.random()*100+'%';s.style.animationDelay=Math.random()*2+'s';stars.appendChild(s)}
+let audioCtx=null,beepTimer=null,tickTimer=null;
+function pip(){if(!audioCtx)return;const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='square';o.frequency.value=880;g.gain.setValueAtTime(.0001,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.055,audioCtx.currentTime+.012);g.gain.exponentialRampToValueAtTime(.0001,audioCtx.currentTime+.11);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.12)}
+const target=new Date('2027-01-01T00:00:00');
+function update(){const left=Math.max(0,target-Date.now());const vals={days:Math.floor(left/86400000),hours:Math.floor(left/3600000)%24,minutes:Math.floor(left/60000)%60,seconds:Math.floor(left/1000)%60};for(const k in vals)document.getElementById(k).textContent=String(vals[k]).padStart(2,'0');if(left<=0)finish()}
+let done=false;
+function finish(){if(done)return;done=true;clearInterval(tickTimer);clearInterval(beepTimer);document.getElementById('countdown').classList.add('hidden');document.getElementById('surprise').classList.remove('hidden');startFireworks()}
+document.getElementById('open').addEventListener('click',async()=>{document.getElementById('cover').classList.add('hidden');document.getElementById('countdown').classList.remove('hidden');try{audioCtx=new (window.AudioContext||window.webkitAudioContext)();await audioCtx.resume();pip();beepTimer=setInterval(pip,1000)}catch(e){}update();tickTimer=setInterval(update,250)});
+const canvas=document.getElementById('fireworks'),ctx=canvas.getContext('2d');let particles=[];
+function resize(){canvas.width=innerWidth;canvas.height=innerHeight}addEventListener('resize',resize);resize();
+function burst(){const x=Math.random()*canvas.width,y=Math.random()*canvas.height*.65;for(let i=0;i<45;i++){const a=Math.PI*2*i/45,v=1+Math.random()*3;particles.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:55,color:['#ffd76a','#ff4f91','#74eaff','#fff'][i%4]})}}
+function startFireworks(){burst();setInterval(burst,650);(function frame(){ctx.clearRect(0,0,canvas.width,canvas.height);particles=particles.filter(p=>p.life-->0);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.vy+=.025;ctx.fillStyle=p.color;ctx.fillRect(Math.round(p.x),Math.round(p.y),4,4)}requestAnimationFrame(frame)})()}
+</script>
+</body>
+</html>
